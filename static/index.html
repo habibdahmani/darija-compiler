@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darija Language</title>
+<style>
+  :root{
+    --bg:#eaf0fa; --card:#ffffff; --ink:#0f1f44; --soft:#5b6b8f;
+    --gold:#16367a; --gold-d:#0d2459; --line:#d3ddf0;
+    --ok:#2f855a; --ok-bg:#e8f6ec; --err:#c0392b; --err-bg:#fdeceb; --warn:#b7791f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+  header{text-align:center;padding:34px 16px 6px}
+  header h1{margin:0;font-size:38px;letter-spacing:1px}
+  header h1 span{background:var(--gold);color:#fff;padding:2px 16px;border-radius:12px}
+  header h1 small{display:block;font-size:14px;font-weight:400;color:var(--soft);letter-spacing:0;margin-top:8px}
+  header p{margin:8px 0 0;color:var(--soft)}
+  main{max-width:820px;margin:18px auto 60px;padding:0 16px;display:grid;gap:16px}
+  .card{background:var(--card);border-radius:16px;padding:18px;
+        box-shadow:0 4px 14px rgba(22,54,122,.14)}
+
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .top b{font-size:17px}
+  select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#f5f8fe;color:var(--ink);max-width:100%}
+
+  .editor{display:flex;height:280px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfcff}
+  .editor:focus-within{border-color:var(--gold)}
+  #nums,#code{margin:0;padding:12px 10px;font:14px/21px ui-monospace,Consolas,"Courier New",monospace}
+  #nums{width:46px;text-align:right;color:var(--soft);background:#eef3fb;overflow:hidden;user-select:none;white-space:pre}
+  #code{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);white-space:pre;overflow:auto;tab-size:4}
+
+  #go{display:block;width:100%;margin-top:14px;padding:13px;font:inherit;font-size:17px;font-weight:700;
+      background:var(--gold);color:#fff;border:0;border-radius:12px;cursor:pointer;
+      box-shadow:0 3px 0 var(--gold-d)}
+  #go:hover{background:#1f4599} #go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold-d)}
+
+  .verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;font-weight:700;font-size:17px}
+  .verdict.ok{background:var(--ok-bg);color:var(--ok)}
+  .verdict.ko{background:var(--err-bg);color:var(--err)}
+  .pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+
+  .errs{margin-top:12px;display:grid;gap:8px}
+  .err{display:flex;gap:12px;align-items:baseline;padding:10px 12px;border-radius:10px;background:var(--err-bg);
+       border-left:5px solid var(--err);cursor:pointer}
+  .err.warning{background:#fff4e0;border-left-color:var(--warn)}
+  .err:hover{filter:brightness(.97)}
+  .err .where{font-weight:700;white-space:nowrap;font-size:14px}
+  .err .msg{font-size:15px}
+
+  details summary{cursor:pointer;font-weight:700;list-style:none}
+  details summary::before{content:"▸ ";color:var(--gold-d)} details[open] summary::before{content:"▾ "}
+  .tabs{display:flex;gap:6px;margin:12px 0}
+  .tab{font:inherit;font-weight:600;padding:6px 14px;border:1px solid var(--line);background:#f5f8fe;border-radius:999px;cursor:pointer}
+  .tab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .scroll{max-height:300px;overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+  th{background:#eef3fb;position:sticky;top:0}
+  pre.ast{margin:0;font:13px/1.5 ui-monospace,Consolas,monospace}
+  .vide{color:var(--soft);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Darija Language</span><small>by Habib et Latif</small></h1>
+</header>
+
+<main>
+  <section class="card">
+    <div class="top">
+      <b>Akteb l code hna ya chbab</b>
+      <select id="exemples"></select>
+    </div>
+    <div class="editor">
+      <pre id="nums">1</pre>
+      <textarea id="code" spellcheck="false" wrap="off"></textarea>
+    </div>
+    <button id="go">▶ Run</button>
+  </section>
+
+  <section class="card" id="resultat" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="errs" id="erreurs"></div>
+  </section>
+
+  <section class="card" id="details" hidden>
+    <details>
+      <summary>Chouf l-tafasil (tokens, rmouz, chajara)</summary>
+      <div class="tabs">
+        <button class="tab on" data-t="tokens">Tokens</button>
+        <button class="tab" data-t="symboles">Rmouz</button>
+        <button class="tab" data-t="ast">Chajara</button>
+      </div>
+      <div class="scroll" id="vue"></div>
+    </details>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let dernier = null, onglet = "tokens";
+
+function numeros() {
+  const n = $("code").value.split("\n").length;
+  $("nums").textContent = Array.from({length: n}, (_, i) => i + 1).join("\n");
+  $("nums").scrollTop = $("code").scrollTop;
+}
+
+async function init() {
+  let ex;
+  try {
+    ex = await (await fetch("/api/examples")).json();
+  } catch (e) {
+    $("resultat").hidden = false;
+    $("verdict").className = "verdict ko";
+    $("verdict").textContent = "Lazem tlanci python app.py w tefteh http://localhost:5000 (machi l-fichier direct)";
+    return;
+  }
+  const sel = $("exemples");
+  sel.innerHTML = '<option value="">Exemples…</option>';
+  [["valid", "S7a7 (valides)"], ["invalid", "Fihom ghalat (erreurs)"]].forEach(([cle, titre]) => {
+    const g = document.createElement("optgroup"); g.label = titre;
+    Object.entries(ex[cle]).forEach(([nom, code]) => {
+      const o = document.createElement("option"); o.textContent = nom; o.value = code; g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  sel.onchange = () => { if (sel.value) { $("code").value = sel.value; numeros(); analyser(); } };
+  $("code").value = Object.values(ex.valid)[0];
+  numeros();
+}
+
+async function analyser() {
+  const r = await fetch("/api/analyze", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({source: $("code").value})
+  });
+  dernier = await r.json();
+  afficher(dernier);
+}
+
+function pastille(nom, v) {
+  const sym = v === "ok" ? "✓" : v === "skipped" ? "—" : "✕ " + parseInt(v);
+  return `<span class="pill">${nom} ${sym}</span>`;
+}
+
+function afficher(d) {
+  $("resultat").hidden = false;
+  const st = d.status;
+  $("verdict").className = "verdict " + (d.success ? "ok" : "ko");
+  $("verdict").innerHTML =
+    `<span>${d.success ? "✔ L-programme s7i7" : "✘ Kayn ghalat f l-programme"}</span>
+     <span class="pills">${pastille("Lexical", st.lexical)}${pastille("Syntaxe", st.syntax)}${pastille("Sémantique", st.semantic)}</span>`;
+
+  $("erreurs").innerHTML = d.diagnostics.map((e, i) =>
+    `<div class="err ${e.severity}" data-i="${i}">
+       <span class="where">${e.severity === "error" ? "Ghalat" : "Tanbih"} · ster ${e.line}</span>
+       <span class="msg">${esc(e.message)}</span></div>`).join("");
+  document.querySelectorAll(".err").forEach(el => el.onclick = () => allerA(d.diagnostics[el.dataset.i]));
+
+  $("details").hidden = false;
+  vue();
+}
+
+function allerA(e) {
+  const t = $("code"), lignes = t.value.split("\n");
+  let pos = 0;
+  for (let i = 0; i < e.line - 1 && i < lignes.length; i++) pos += lignes[i].length + 1;
+  pos += Math.max(e.col - 1, 0);
+  t.focus(); t.setSelectionRange(pos, pos + 1);
+}
+
+function tableau(entetes, lignes) {
+  if (!lignes.length) return '<p class="vide">Walou.</p>';
+  return "<table><tr>" + entetes.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    lignes.map(l => "<tr>" + l.map(c => `<td>${esc(c)}</td>`).join("") + "</tr>").join("") + "</table>";
+}
+
+function vue() {
+  if (!dernier) return;
+  const d = dernier, el = $("vue");
+  if (onglet === "tokens")
+    el.innerHTML = tableau(["#", "Type", "Lexème", "Ster", "Col"],
+      d.tokens.map((t, i) => [i + 1, t.kind, t.lexeme, t.line, t.col]));
+  else if (onglet === "symboles")
+    el.innerHTML = tableau(["Asm", "Noo3", "Ster", "Portée"],
+      d.symbols.map(s => [s.name, s.type, s.line, s.scope]));
+  else
+    el.innerHTML = d.ast ? `<pre class="ast">${esc(d.ast)}</pre>` :
+      '<p class="vide">Ma tkhdemch l-chajara (kayn ghalat lexical wla syntaxe).</p>';
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); onglet = b.dataset.t; vue();
+});
+$("go").onclick = analyser;
+$("code").addEventListener("input", numeros);
+$("code").addEventListener("scroll", () => { $("nums").scrollTop = $("code").scrollTop; });
+$("code").addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") analyser(); });
+init();
+</script>
+</body>
+</html>
