@@ -1,4 +1,4 @@
-"""Analyse lexicale — même méthode que TP 5 : une expression régulière à groupes nommés,
+"""Analyse lexicale : une expression régulière à groupes nommés,
 appliquée avec TOKEN_RE.match(source, position) pour avancer de gauche à droite."""
 import re
 from dataclasses import dataclass
@@ -23,7 +23,7 @@ class Token:
 
 
 def _alternance(symboles):
-    """Opérateurs les plus longs d'abord (== avant =), comme dans le TP."""
+    """Opérateurs les plus longs d'abord (== avant =)."""
     return "|".join(re.escape(s) for s in sorted(symboles, key=len, reverse=True))
 
 

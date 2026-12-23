@@ -1,4 +1,4 @@
-# Darija — Lougha dyalna (mini-langage + compilateur) — L3 Compilation
+# Darija — mini-langage + compilateur — L3 Compilation
 
 Langage de programmation en darija : mots-clés définis dans `darija/config.py`.
 
@@ -8,12 +8,12 @@ Langage de programmation en darija : mots-clés définis dans `darija/config.py`
     python app.py          # interface web : http://localhost:5000
 
 ## Docker
-    docker build -t darija .
-    docker run -p 5000:5000 darija
+    docker build -t darija-compiler .
+    docker run -p 5000:5000 darija-compiler
 
 ## Structure
     darija/config.py     langage : mots-clés (RÔLE -> mot darija), opérateurs, séparateurs
-    darija/lexer.py      analyse lexicale (regex à groupes nommés, comme TP 5)
+    darija/lexer.py      analyse lexicale (regex à groupes nommés)
     darija/parser.py     analyse syntaxique (descente récursive)
     darija/semantic.py   analyse sémantique (table des symboles, types)
     darija/compiler.py   enchaîne les 3 phases -> analyze(source)
